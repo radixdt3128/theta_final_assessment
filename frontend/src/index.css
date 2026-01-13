@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-size: 16px;
+    font-family: Lausanne, Inter, Roboto, Arial, sans-serif;
+    font-weight: 300;
+    font-feature-settings: "case";
+  }
+
+  body {
+    @apply bg-white text-gray-900 antialiased overflow-hidden;
+  }
+
+  /* Custom Scrollbar Styles */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d1d5db;
+  }
+
+  /* For Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #e5e7eb transparent;
+  }
+
+  /* Custom Checkbox */
+  input[type="checkbox"] {
+    accent-color: green
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes expand {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  to {
+    max-height: 500px;
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in forwards;
+}
+
+.animate-expand {
+  animation: expand 0.3s ease-out forwards;
+  overflow: hidden;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #e5e7eb;
+}
+
+/* Phone Input Customization */
+.react-tel-input .selected-flag {
+  width: 100% !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.react-tel-input .selected-flag:hover,
+.react-tel-input .selected-flag:focus {
+  background: transparent !important;
+}
+
+.react-tel-input .country-list {
+  margin-top: 10px !important;
+  width: 300px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.2) !important;
+  border: 1px solid #f1f1f1 !important;
+}
+
+::selection {
+  background-color: #dcf805;
+  color: black;
+}
+
+/* Sticky Table Styles */
+.sticky-header th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: white;
+}
+
+.sticky-col-checkbox {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background-color: white;
+}
+
+.sticky-col-vendor {
+  position: sticky;
+  left: 40px;
+  z-index: 20;
+  background-color: white;
+}
+
+.sticky-col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 20;
+  background-color: white;
+}
+
+/* Corner Cells (Sticky Top + Left/Right) */
+.sticky-header .sticky-col-checkbox,
+.sticky-header .sticky-col-vendor,
+.sticky-header .sticky-col-actions {
+  z-index: 50;
+}
+
+/* Shadow for sticky vendor column */
+.sticky-col-vendor::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.05), transparent);
+}
+
+.sticky-page-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  background-color: white;
+  border-top: 1px solid #e5e7eb;
+}
