@@ -4,8 +4,6 @@ import { X, ArrowLeft, ArrowRight, ChevronsUpDown, Building2, Users, Search, Plu
 import type { Vendor } from '../types';
 import clsx from 'clsx';
 import { Country, State } from 'country-state-city';
-import PhoneInput from 'react-phone-input-2';
-import 'react-phone-input-2/lib/style.css';
 
 interface NewVendorModalProps {
     isOpen: boolean;
@@ -142,7 +140,7 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({ id, options, va
                                     {multiSelect ? (
                                         <div className={clsx(
                                             "w-4 h-4 border flex items-center justify-center transition-colors",
-                                            isSelected ? "bg-gray-900 border-gray-900" : "bg-white border-gray-300"
+                                            isSelected ? "bg-green-600 border-green-600" : "bg-white border-gray-300"
                                         )}>
                                             {isSelected && <Check size={10} className="text-white" />}
                                         </div>
@@ -268,6 +266,9 @@ const NewVendorModal: React.FC<NewVendorModalProps> = ({ isOpen, onClose, onSucc
     const availableStates = useMemo(() => {
         return selectedCountryCode ? State.getStatesOfCountry(selectedCountryCode) : [];
     }, [selectedCountryCode]);
+    
+    // Phone State
+    const [phoneCountryCode, setPhoneCountryCode] = useState('us');
 
     // Form Data
     const [formData, setFormData] = useState<Partial<Vendor>>({
@@ -416,10 +417,20 @@ const NewVendorModal: React.FC<NewVendorModalProps> = ({ isOpen, onClose, onSucc
 
         setLoading(true);
         try {
+            // Combine country code and phone number
+            const selectedCountry = allCountries.find(c => c.isoCode.toLowerCase() === phoneCountryCode);
+            const phoneCode = (selectedCountry && (Country.getCountryByCode(selectedCountry.isoCode) as any)?.phonecode) || '';
+            const fullPhone = formData.contact_phone ? `+${phoneCode}${formData.contact_phone}` : '';
+            
+            const payload = {
+                ...formData,
+                contact_phone: fullPhone
+            };
+
             if (formData.id) {
-                await api.put(`/vendors/${formData.id}`, formData);
+                await api.put(`/vendors/${formData.id}`, payload);
             } else {
-                await api.post('/vendors', formData);
+                await api.post('/vendors', payload);
             }
             onSuccess();
         } catch (error: any) {
@@ -750,59 +761,32 @@ const NewVendorModal: React.FC<NewVendorModalProps> = ({ isOpen, onClose, onSucc
                                                     </label>
                                                 </div>
 
-                                                <div className="grid grid-cols-[180px_1fr] gap-4">
-                                                    <div className="flex flex-col gap-1.5 px-3 py-2 border border-gray-200 focus-within:border-gray-900 transition-all relative bg-white min-h-[58px]">
-                                                        <span className="text-[10px] text-gray-400 tracking-wider">Country</span>
-                                                        <div className="flex items-center gap-2 h-[22px] relative">
-                                                            <div className="flex-1">
-                                                                <PhoneInput
-                                                                    country={'us'}
-                                                                    value={formData.contact_phone || ''}
-                                                                    onChange={phone => setFormData({ ...formData, contact_phone: phone })}
-                                                                    enableSearch
-                                                                    inputStyle={{
-                                                                        border: 'none',
-                                                                        background: 'transparent',
-                                                                        padding: 0,
-                                                                        marginLeft: '44px',
-                                                                        fontSize: '14px',
-                                                                        color: '#111',
-                                                                        width: '100px',
-                                                                        height: '22px'
-                                                                    }}
-                                                                    buttonStyle={{
-                                                                        background: 'transparent',
-                                                                        border: 'none',
-                                                                        padding: 0,
-                                                                        position: 'absolute',
-                                                                        left: 0,
-                                                                        top: 0,
-                                                                        height: '100%',
-                                                                        width: '100%',
-                                                                        zIndex: 10
-                                                                    }}
-                                                                    containerStyle={{
-                                                                        border: 'none',
-                                                                        background: 'transparent',
-                                                                        height: '22px',
-                                                                        width: 'auto'
-                                                                    }}
-                                                                    inputProps={{ readOnly: true }}
-                                                                />
-                                                            </div>
-                                                            <ChevronsUpDown size={14} className="text-gray-400 shrink-0 pointer-events-none absolute right-0" />
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex flex-col gap-1.5 px-4 py-2 border border-gray-200 focus-within:border-gray-900 transition-all relative bg-white">
-                                                        <span className="text-[10px] text-gray-400 tracking-wider">Phone</span>
+                                                <div className="grid grid-cols-[200px_1fr] gap-4">
+                                                    <FormFieldDropdown label="Country" id="phone_country">
+                                                        <SearchableDropdown
+                                                            id="phone_country"
+                                                            options={allCountries.map(c => ({ 
+                                                                id: c.isoCode.toLowerCase(), 
+                                                                label: `${c.name} (+${(Country.getCountryByCode(c.isoCode) as any)?.phonecode || ''})`,
+                                                                flag: (c as any).flag 
+                                                            }))}
+                                                            value={phoneCountryCode}
+                                                            onChange={val => setPhoneCountryCode(val as string)}
+                                                            placeholder="Select country"
+                                                            openDropdownId={openDropdownId}
+                                                            setOpenDropdownId={setOpenDropdownId}
+                                                        />
+                                                    </FormFieldDropdown>
+
+                                                    <FormField label="Phone" noChevron>
                                                         <input
                                                             type="text"
-                                                            placeholder="Phone"
-                                                            className="w-full bg-transparent outline-none text-sm placeholder:text-gray-300 h-[22px]"
+                                                            placeholder="Enter phone number"
+                                                            className="w-full bg-transparent outline-none text-sm placeholder:text-gray-400"
                                                             value={formData.contact_phone || ''}
                                                             onChange={e => setFormData({ ...formData, contact_phone: e.target.value })}
                                                         />
-                                                    </div>
+                                                    </FormField>
                                                 </div>
 
                                                 <FormFieldDropdown label="Contact type" id="contact_type">

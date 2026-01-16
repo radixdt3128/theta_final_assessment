@@ -277,7 +277,7 @@ const VendorsTable: React.FC = () => {
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setIsModalOpen(true)}
-                                    className="flex items-center gap-2 bg-[#E4F222] hover:underline text-[#1A1919] border border-[#D2CECB] px-4 py-2 font-medium text-sm transition-colors cursor-pointer"
+                                    className="flex items-center gap-2 bg-[#dcf805] hover:underline text-[#1A1919] px-8 py-3.5 text-sm shadow-md transition-all active:scale-95 cursor-pointer"
                                     title="Create a new vendor"
                                 >
                                     New vendor
